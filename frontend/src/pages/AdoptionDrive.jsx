@@ -13,6 +13,7 @@ import {
   HeartHandshake,
   PawPrint,
   RefreshCw,
+  Search,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
@@ -180,6 +181,8 @@ function LivePuppyDashboard() {
   const [loaded, setLoaded] = useState(false);
   const [updatedAt, setUpdatedAt] = useState(null);
   const [filter, setFilter] = useState("all");
+  const [genderFilter, setGenderFilter] = useState("all");
+  const [searchTerm, setSearchTerm] = useState("");
   const [refreshing, setRefreshing] = useState(false);
 
   const loadDashboard = useCallback(async () => {
@@ -214,9 +217,14 @@ function LivePuppyDashboard() {
     };
   }, [loadDashboard]);
 
-  const puppies = filter === "all"
-    ? dashboard.puppies
-    : dashboard.puppies.filter((puppy) => puppy.status === filter);
+  const normalizedSearch = searchTerm.trim().toLocaleLowerCase();
+  const puppies = dashboard.puppies.filter((puppy) => {
+    const gender = String(puppy.gender || "").trim().toLocaleLowerCase();
+    const matchesStatus = filter === "all" || puppy.status === filter;
+    const matchesGender = genderFilter === "all" || gender === genderFilter;
+    const matchesSearch = !normalizedSearch || String(puppy.name || "").toLocaleLowerCase().includes(normalizedSearch);
+    return matchesStatus && matchesGender && matchesSearch;
+  });
   const totalPuppies = dashboard.available + dashboard.adopted;
   const adoptionProgress = totalPuppies ? Math.round((dashboard.adopted / totalPuppies) * 100) : 0;
   const filterCounts = {
@@ -224,6 +232,12 @@ function LivePuppyDashboard() {
     available: dashboard.available,
     adopted: dashboard.adopted,
   };
+  const genderCounts = {
+    all: dashboard.puppies.length,
+    male: dashboard.puppies.filter((puppy) => String(puppy.gender || "").trim().toLocaleLowerCase() === "male").length,
+    female: dashboard.puppies.filter((puppy) => String(puppy.gender || "").trim().toLocaleLowerCase() === "female").length,
+  };
+  const hasActiveFilters = filter !== "all" || genderFilter !== "all" || searchTerm.trim() !== "";
 
   return (
     <section className="drive-live-dashboard" aria-labelledby="drive-live-dashboard-title">
@@ -248,22 +262,59 @@ function LivePuppyDashboard() {
         </Reveal>
 
         <div className="drive-live-dashboard__toolbar">
-          <div className="drive-live-dashboard__filters" role="group" aria-label="Filter puppies">
-            {[
-              ["all", "All puppies"],
-              ["available", "Available"],
-              ["adopted", "Adopted"],
-            ].map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                className={filter === value ? "is-active" : ""}
-                aria-pressed={filter === value}
-                onClick={() => setFilter(value)}
-              >
-                {label}<span>{filterCounts[value]}</span>
-              </button>
-            ))}
+          <div className="drive-live-dashboard__toolbar-controls">
+            <div className="drive-live-dashboard__filter-groups">
+              <div className="drive-live-dashboard__filter-group">
+                <span className="drive-live-dashboard__filter-label">Status</span>
+                <div className="drive-live-dashboard__filters" role="group" aria-label="Filter by adoption status">
+                  {[
+                    ["all", "All puppies"],
+                    ["available", "Available"],
+                    ["adopted", "Adopted"],
+                  ].map(([value, label]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      className={filter === value ? "is-active" : ""}
+                      aria-pressed={filter === value}
+                      onClick={() => setFilter(value)}
+                    >
+                      {label}<span>{filterCounts[value]}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="drive-live-dashboard__filter-group">
+                <span className="drive-live-dashboard__filter-label">Gender</span>
+                <div className="drive-live-dashboard__filters" role="group" aria-label="Filter by puppy gender">
+                  {[
+                    ["all", "All genders"],
+                    ["male", "Male"],
+                    ["female", "Female"],
+                  ].map(([value, label]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      className={genderFilter === value ? "is-active" : ""}
+                      aria-pressed={genderFilter === value}
+                      onClick={() => setGenderFilter(value)}
+                    >
+                      {label}<span>{genderCounts[value]}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <label className="drive-live-dashboard__search">
+              <Search size={16} aria-hidden="true" />
+              <span className="sr-only">Search puppies by name</span>
+              <input
+                type="search"
+                placeholder="Search by name"
+                value={searchTerm}
+                onChange={(event) => setSearchTerm(event.target.value)}
+              />
+            </label>
           </div>
           <div className="drive-live-dashboard__sync">
             <p className="drive-live-dashboard__updated" aria-live="polite">
@@ -273,6 +324,23 @@ function LivePuppyDashboard() {
               <RefreshCw size={15} className={refreshing ? "is-spinning" : ""} /> Refresh
             </button>
           </div>
+        </div>
+        <div className="drive-live-dashboard__results">
+          <p aria-live="polite">
+            Showing <strong>{puppies.length}</strong> of {dashboard.puppies.length} puppy {dashboard.puppies.length === 1 ? "profile" : "profiles"}
+          </p>
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={() => {
+                setFilter("all");
+                setGenderFilter("all");
+                setSearchTerm("");
+              }}
+            >
+              Clear filters
+            </button>
+          )}
         </div>
 
         {error && <p className="drive-live-dashboard__error" role="alert">{error}</p>}
@@ -318,11 +386,11 @@ function LivePuppyDashboard() {
         ) : (
           <div className="drive-live-dashboard__empty">
             <span className="drive-live-dashboard__empty-icon">{loaded ? <HeartHandshake size={25} /> : <PawPrint size={25} />}</span>
-            <h3>{loaded ? (filter === "all" ? "Puppy profiles are on their way" : `No ${filter} puppies to show`) : "Finding the latest puppy updates…"}</h3>
+            <h3>{loaded ? (hasActiveFilters ? "No puppies match these filters" : "Puppy profiles are on their way") : "Finding the latest puppy updates…"}</h3>
             <p>{loaded
-              ? filter === "all"
-                ? "Volunteer-registered puppy profiles will appear here as they join the drive."
-                : `Check back soon for ${filter === "available" ? "new puppies looking for homes" : "more adoption stories"}.`
+              ? hasActiveFilters
+                ? "Try changing your search or clearing one or more filters."
+                : "Volunteer-registered puppy profiles will appear here as they join the drive."
               : "This usually only takes a moment."}</p>
           </div>
         )}

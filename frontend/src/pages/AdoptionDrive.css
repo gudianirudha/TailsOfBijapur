@@ -1430,11 +1430,39 @@
 }
 
 .drive-live-dashboard__toolbar {
+  display: grid;
+  gap: 14px;
   margin: 35px 0 18px;
   padding: 11px 12px;
   border: 1px solid rgba(75, 47, 30, 0.1);
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.5);
+}
+
+.drive-live-dashboard__toolbar-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(190px, 250px);
+  align-items: center;
+  gap: 14px;
+}
+
+.drive-live-dashboard__filter-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+}
+
+.drive-live-dashboard__filter-group {
+  display: grid;
+  gap: 5px;
+}
+
+.drive-live-dashboard__filter-label {
+  color: rgba(45, 39, 35, 0.55);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 .drive-live-dashboard__filters {
@@ -1468,6 +1496,73 @@
 .drive-live-dashboard__filters button:hover > span,
 .drive-live-dashboard__filters button.is-active > span {
   background: rgba(255, 255, 255, 0.2);
+}
+
+.drive-live-dashboard__search {
+  display: flex;
+  min-width: 0;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid rgba(45, 39, 35, 0.14);
+  border-radius: 12px;
+  color: rgba(45, 39, 35, 0.55);
+  background: rgba(255, 255, 255, 0.65);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.drive-live-dashboard__search:focus-within {
+  border-color: #8f4028;
+  box-shadow: 0 0 0 3px rgba(143, 64, 40, 0.1);
+}
+
+.drive-live-dashboard__search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  color: #2d2723;
+  background: transparent;
+  font: inherit;
+  font-size: 11px;
+}
+
+.drive-live-dashboard__search input::placeholder {
+  color: rgba(45, 39, 35, 0.52);
+}
+
+.drive-live-dashboard__results {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: -5px 2px 14px;
+  color: rgba(45, 39, 35, 0.62);
+  font-size: 11px;
+}
+
+.drive-live-dashboard__results p {
+  margin: 0;
+}
+
+.drive-live-dashboard__results strong {
+  color: #2d2723;
+}
+
+.drive-live-dashboard__results button {
+  padding: 5px 0;
+  color: #854025;
+  font-size: 11px;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.drive-live-dashboard__results button:focus-visible {
+  border-radius: 2px;
+  outline: 2px solid #8f4028;
+  outline-offset: 3px;
 }
 
 .drive-live-dashboard__sync {
@@ -1723,14 +1818,21 @@
   }
 
   .drive-live-dashboard__toolbar {
-    align-items: stretch;
-    gap: 10px;
     padding: 10px;
+  }
+
+  .drive-live-dashboard__toolbar-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .drive-live-dashboard__filter-groups {
+    display: grid;
+    gap: 10px;
   }
 
   .drive-live-dashboard__filters {
     width: 100%;
-    justify-content: space-between;
+    justify-content: flex-start;
   }
 
   .drive-live-dashboard__filters button {
@@ -1742,6 +1844,10 @@
 
   .drive-live-dashboard__sync {
     justify-content: space-between;
+  }
+
+  .drive-live-dashboard__results {
+    margin-bottom: 12px;
   }
 
   .drive-live-dashboard__grid {
