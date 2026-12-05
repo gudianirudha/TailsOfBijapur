@@ -91,12 +91,16 @@ function getTimeLeft() {
 
   const nextEvent = driveStatus.event;
   const diff = nextEvent.startsAt.getTime() - Date.now();
+  const dayOneComplete = nextEvent.id === "2026-12-06" && Date.now() >= DRIVE_EVENTS[0].endsAt.getTime();
+
   return {
     days: Math.floor(diff / 86400000),
     hours: Math.floor((diff / 3600000) % 24),
     minutes: Math.floor((diff / 60000) % 60),
     seconds: Math.floor((diff / 1000) % 60),
-    label: `Next event · ${nextEvent.label}`,
+    label: dayOneComplete
+      ? `Day 1 complete · 8 puppies adopted · Next: ${nextEvent.label}`
+      : `Next event · ${nextEvent.label}`,
     over: false,
   };
 }
@@ -180,7 +184,7 @@ function LivePuppyDashboard() {
   const [error, setError] = useState("");
   const [loaded, setLoaded] = useState(false);
   const [updatedAt, setUpdatedAt] = useState(null);
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useState("available");
   const [genderFilter, setGenderFilter] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [refreshing, setRefreshing] = useState(false);
@@ -218,26 +222,28 @@ function LivePuppyDashboard() {
   }, [loadDashboard]);
 
   const normalizedSearch = searchTerm.trim().toLocaleLowerCase();
-  const puppies = dashboard.puppies.filter((puppy) => {
+  const availablePuppies = dashboard.puppies.filter((puppy) => puppy.status === "available");
+  const dayOneAdoptedPuppies = dashboard.puppies.filter((puppy) => puppy.status === "adopted");
+  const puppies = availablePuppies.filter((puppy) => {
     const gender = String(puppy.gender || "").trim().toLocaleLowerCase();
-    const matchesStatus = filter === "all" || puppy.status === filter;
     const matchesGender = genderFilter === "all" || gender === genderFilter;
     const matchesSearch = !normalizedSearch || String(puppy.name || "").toLocaleLowerCase().includes(normalizedSearch);
-    return matchesStatus && matchesGender && matchesSearch;
+    return matchesGender && matchesSearch;
   });
-  const totalPuppies = dashboard.available + dashboard.adopted;
-  const adoptionProgress = totalPuppies ? Math.round((dashboard.adopted / totalPuppies) * 100) : 0;
+  const totalPuppies = dashboard.available;
+  const adoptionProgress = dashboard.available + dashboard.adopted
+    ? Math.round((dashboard.adopted / (dashboard.available + dashboard.adopted)) * 100)
+    : 0;
   const filterCounts = {
-    all: totalPuppies,
+    all: availablePuppies.length,
     available: dashboard.available,
-    adopted: dashboard.adopted,
   };
   const genderCounts = {
-    all: dashboard.puppies.length,
-    male: dashboard.puppies.filter((puppy) => String(puppy.gender || "").trim().toLocaleLowerCase() === "male").length,
-    female: dashboard.puppies.filter((puppy) => String(puppy.gender || "").trim().toLocaleLowerCase() === "female").length,
+    all: availablePuppies.length,
+    male: availablePuppies.filter((puppy) => String(puppy.gender || "").trim().toLocaleLowerCase() === "male").length,
+    female: availablePuppies.filter((puppy) => String(puppy.gender || "").trim().toLocaleLowerCase() === "female").length,
   };
-  const hasActiveFilters = filter !== "all" || genderFilter !== "all" || searchTerm.trim() !== "";
+  const hasActiveFilters = genderFilter !== "all" || searchTerm.trim() !== "";
 
   return (
     <section className="drive-live-dashboard" aria-labelledby="drive-live-dashboard-title">
@@ -245,8 +251,8 @@ function LivePuppyDashboard() {
         <Reveal className="drive-live-dashboard__header">
           <div>
             <p className="drive-live-dashboard__eyebrow"><span aria-hidden="true" /> Live rescue updates</p>
-            <h2 id="drive-live-dashboard-title">Puppy adoption dashboard</h2>
-            <p className="drive-live-dashboard__intro">Meet the puppies coming to the drive and celebrate the ones who have found a home.</p>
+            <h2 id="drive-live-dashboard-title">Day 2 puppy adoption dashboard</h2>
+            <p className="drive-live-dashboard__intro">Meet only the puppies still available on Day 2. Puppy adoption stories from Day 1 are celebrated separately below.</p>
             <Link className="drive-live-dashboard__cta" to="/adopt">Explore adoption <ArrowUpRight size={16} /></Link>
           </div>
           <div className="drive-live-dashboard__totals" aria-label="Puppy adoption totals">
@@ -256,32 +262,54 @@ function LivePuppyDashboard() {
             </div>
             <div className="is-adopted">
               <span className="drive-live-dashboard__total-icon"><Heart size={17} /></span>
-              <strong>{dashboard.adopted}</strong><span>Found their people</span>
+              <strong>{dashboard.adopted}</strong><span>Adopted on Day 1</span>
             </div>
           </div>
         </Reveal>
+
+        <section className="drive-day-one" aria-labelledby="drive-day-one-title">
+          <Reveal className="drive-day-one__header">
+            <div>
+              <p className="drive-live-dashboard__eyebrow"><span aria-hidden="true" /> Day 1 success</p>
+              <h3 id="drive-day-one-title">Eight puppies found loving homes</h3>
+            </div>
+            <strong>8 puppies adopted</strong>
+          </Reveal>
+          {dayOneAdoptedPuppies.length > 0 ? (
+            <div className="drive-day-one__grid">
+              {dayOneAdoptedPuppies.slice(0, 8).map((puppy, index) => (
+                <article className="drive-day-one-puppy" key={puppy.id || `${puppy.name}-${index}`}>
+                  {puppy.photo ? (
+                    <img src={puppy.photo} alt={puppy.name || "Puppy adopted on Day 1"} loading="lazy" />
+                  ) : (
+                    <div className="drive-day-one-puppy__placeholder"><PawPrint size={24} /></div>
+                  )}
+                  <div>
+                    <h4>{puppy.name || "Lovely Indie pup"}</h4>
+                    <span>Adopted on Day 1</span>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <p className="drive-day-one__note">Eight wonderful puppies were adopted on Day 1. Their individual profiles will appear here as adoption records are shared.</p>
+          )}
+        </section>
 
         <div className="drive-live-dashboard__toolbar">
           <div className="drive-live-dashboard__toolbar-controls">
             <div className="drive-live-dashboard__filter-groups">
               <div className="drive-live-dashboard__filter-group">
-                <span className="drive-live-dashboard__filter-label">Status</span>
-                <div className="drive-live-dashboard__filters" role="group" aria-label="Filter by adoption status">
-                  {[
-                    ["all", "All puppies"],
-                    ["available", "Available"],
-                    ["adopted", "Adopted"],
-                  ].map(([value, label]) => (
-                    <button
-                      key={value}
-                      type="button"
-                      className={filter === value ? "is-active" : ""}
-                      aria-pressed={filter === value}
-                      onClick={() => setFilter(value)}
-                    >
-                      {label}<span>{filterCounts[value]}</span>
-                    </button>
-                  ))}
+                <span className="drive-live-dashboard__filter-label">Day 2 status</span>
+                <div className="drive-live-dashboard__filters" role="group" aria-label="Filter available puppies">
+                  <button
+                    type="button"
+                    className="is-active"
+                    aria-pressed="true"
+                    onClick={() => setFilter("available")}
+                  >
+                    Available<span>{filterCounts.available}</span>
+                  </button>
                 </div>
               </div>
               <div className="drive-live-dashboard__filter-group">
@@ -327,13 +355,13 @@ function LivePuppyDashboard() {
         </div>
         <div className="drive-live-dashboard__results">
           <p aria-live="polite">
-            Showing <strong>{puppies.length}</strong> of {dashboard.puppies.length} puppy {dashboard.puppies.length === 1 ? "profile" : "profiles"}
+            Showing <strong>{puppies.length}</strong> available Day 2 puppy {puppies.length === 1 ? "profile" : "profiles"}
           </p>
           {hasActiveFilters && (
             <button
               type="button"
               onClick={() => {
-                setFilter("all");
+                setFilter("available");
                 setGenderFilter("all");
                 setSearchTerm("");
               }}
@@ -583,7 +611,9 @@ function RsvpSection() {
               ? `Happening now at ${driveStatus.event.venue}.`
               : driveStatus.type === "ended"
                 ? "This adoption drive has ended. We’d still love to help you meet a pup."
-                : `Next up: ${driveStatus.event.label} at ${driveStatus.event.venue}.`}
+                : Date.now() >= DRIVE_EVENTS[0].endsAt.getTime()
+                  ? `Day 1 complete: 8 puppies found homes. Next up: ${driveStatus.event.label} at ${driveStatus.event.venue}.`
+                  : `Next up: ${driveStatus.event.label} at ${driveStatus.event.venue}.`}
           </p>
 
           <div className="drive-attendance" aria-live="polite">
@@ -771,7 +801,7 @@ export default function AdoptionDrive() {
               <Reveal>
                 <p className="drive-pill">
                   <span className="drive-pill__dot" />
-                  ADOPTION DRIVE — PLAY WITH PUPPIES
+                  DAY 1 COMPLETE · 8 PUPPIES ADOPTED
                 </p>
               </Reveal>
 

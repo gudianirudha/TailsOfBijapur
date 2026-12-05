@@ -1171,7 +1171,7 @@ app.get("/api/drive/puppies", async(req, res) => {
             Puppy.countDocuments({ status: "available" }),
             Puppy.countDocuments({ status: "adopted" }),
             Puppy.find()
-                .select("name age gender vaccination dhppiDoseCount dhppiVaccinations antiRabiesVaccinations photos status adoption.name adoption.publicNameConsent")
+                .select("name age gender vaccination dhppiDoseCount dhppiVaccinations antiRabiesVaccinations photos status adoptedAt adoption.name adoption.publicNameConsent")
                 .sort({ updatedAt: -1 })
                 .limit(100)
                 .lean(),
@@ -1191,6 +1191,7 @@ app.get("/api/drive/puppies", async(req, res) => {
                 dhppiVaccinations: puppy.dhppiVaccinations || [],
                 antiRabiesVaccinations: puppy.antiRabiesVaccinations || [],
                 status: puppy.status,
+                adoptedAt: puppy.adoptedAt || null,
                 adopterFirstName: puppy.adoption?.publicNameConsent
                     ? String(puppy.adoption.name || "").trim().split(/\s+/)[0]
                     : "",

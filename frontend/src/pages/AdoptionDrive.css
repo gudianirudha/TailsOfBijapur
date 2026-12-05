@@ -1429,6 +1429,91 @@
   font-weight: 650;
 }
 
+.drive-day-one {
+  margin: 32px 0 0;
+  padding: 24px;
+  border: 1px solid rgba(107, 143, 94, 0.24);
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 94% 10%, rgba(107, 143, 94, 0.13), transparent 30%),
+    rgba(255, 255, 255, 0.58);
+}
+
+.drive-day-one__header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.drive-day-one__header h3 {
+  margin-top: 8px;
+  color: #33271f;
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.drive-day-one__header > strong {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  border-radius: 999px;
+  color: #55744c;
+  background: #eef4e9;
+  font-size: 11px;
+}
+
+.drive-day-one__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.drive-day-one-puppy {
+  overflow: hidden;
+  border: 1px solid rgba(75, 47, 30, 0.1);
+  border-radius: 16px;
+  background: #fffdf9;
+}
+
+.drive-day-one-puppy img,
+.drive-day-one-puppy__placeholder {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+}
+
+.drive-day-one-puppy__placeholder {
+  display: grid;
+  place-items: center;
+  color: #854025;
+  background: #eee4d4;
+}
+
+.drive-day-one-puppy > div:last-child {
+  padding: 12px;
+}
+
+.drive-day-one-puppy h4 {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.drive-day-one-puppy span {
+  display: block;
+  margin-top: 3px;
+  color: #55744c;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.drive-day-one__note {
+  margin-top: 14px;
+  color: rgba(45, 39, 35, 0.64);
+  font-size: 12px;
+}
+
 .drive-live-dashboard__toolbar {
   display: grid;
   gap: 14px;
@@ -1787,7 +1872,8 @@
 }
 
 @media (max-width: 1000px) {
-  .drive-live-dashboard__grid {
+  .drive-live-dashboard__grid,
+  .drive-day-one__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -1848,6 +1934,18 @@
 
   .drive-live-dashboard__results {
     margin-bottom: 12px;
+  }
+
+  .drive-day-one {
+    padding: 18px;
+  }
+
+  .drive-day-one__header {
+    align-items: flex-start;
+  }
+
+  .drive-day-one__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .drive-live-dashboard__grid {
