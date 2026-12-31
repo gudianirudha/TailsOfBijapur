@@ -223,13 +223,8 @@ function LivePuppyDashboard() {
 
   const normalizedSearch = searchTerm.trim().toLocaleLowerCase();
   const availablePuppies = dashboard.puppies.filter((puppy) => puppy.status === "available");
-  const isAdoptedDuringEvent = (puppy, event) => {
-    if (puppy.status !== "adopted" || !puppy.adoptedAt) return false;
-    const adoptedAt = new Date(puppy.adoptedAt).getTime();
-    return adoptedAt >= event.startsAt.getTime() && adoptedAt <= event.endsAt.getTime();
-  };
-  const dayOneAdoptedPuppies = dashboard.puppies.filter((puppy) => isAdoptedDuringEvent(puppy, DRIVE_EVENTS[0]));
-  const dayTwoAdoptedPuppies = dashboard.puppies.filter((puppy) => isAdoptedDuringEvent(puppy, DRIVE_EVENTS[1]));
+  const dayOneAdoptedPuppies = dashboard.puppies.filter((puppy) => puppy.status === "adopted" && puppy.driveDay === "day-1");
+  const dayTwoAdoptedPuppies = dashboard.puppies.filter((puppy) => puppy.status === "adopted" && puppy.driveDay === "day-2");
   const puppies = availablePuppies.filter((puppy) => {
     const gender = String(puppy.gender || "").trim().toLocaleLowerCase();
     const matchesGender = genderFilter === "all" || gender === genderFilter;

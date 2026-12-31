@@ -1165,13 +1165,34 @@ app.patch("/api/volunteer-portal/puppies/:id/adoption", verifyVolunteer, async(r
     }
 });
 
+const driveDateFormatter = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+});
+
+function getPuppyDriveDay(puppy) {
+    if (puppy.status !== "adopted") return null;
+    const timestamp = puppy.adoption?.adoptedAt || puppy.updatedAt;
+    if (!timestamp) return null;
+
+    const parts = driveDateFormatter.formatToParts(new Date(timestamp));
+    const date = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+    const dateKey = `${date.year}-${date.month}-${date.day}`;
+
+    if (dateKey === "2026-12-05") return "day-1";
+    if (dateKey === "2026-12-06") return "day-2";
+    return null;
+}
+
 app.get("/api/drive/puppies", async(req, res) => {
     try {
         const [available, adopted, puppies] = await Promise.all([
             Puppy.countDocuments({ status: "available" }),
             Puppy.countDocuments({ status: "adopted" }),
             Puppy.find()
-                .select("name age gender vaccination dhppiDoseCount dhppiVaccinations antiRabiesVaccinations photos status adoption.name adoption.publicNameConsent adoption.adoptedAt")
+                .select("name age gender vaccination dhppiDoseCount dhppiVaccinations antiRabiesVaccinations photos status updatedAt adoption.name adoption.publicNameConsent adoption.adoptedAt")
                 .sort({ updatedAt: -1 })
                 .lean(),
         ]);
@@ -1190,7 +1211,8 @@ app.get("/api/drive/puppies", async(req, res) => {
                 dhppiVaccinations: puppy.dhppiVaccinations || [],
                 antiRabiesVaccinations: puppy.antiRabiesVaccinations || [],
                 status: puppy.status,
-                adoptedAt: puppy.adoption?.adoptedAt || null,
+                adoptedAt: puppy.adoption?.adoptedAt || puppy.updatedAt || null,
+                driveDay: getPuppyDriveDay(puppy),
                 adopterFirstName: puppy.adoption?.publicNameConsent
                     ? String(puppy.adoption.name || "").trim().split(/\s+/)[0]
                     : "",
