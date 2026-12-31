@@ -3,11 +3,9 @@ import { Link } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   AlertCircle,
-  ArrowDown,
   ArrowUpRight,
   Award,
   Camera,
-  CalendarDays,
   CheckCircle2,
   Heart,
   HeartHandshake,
@@ -45,14 +43,6 @@ const DRIVE_EVENTS = [
 ];
 const EASE = [0.22, 0.61, 0.36, 1];
 
-function getDriveStatus(now = new Date()) {
-  const activeEvent = DRIVE_EVENTS.find(({ startsAt, endsAt }) => now >= startsAt && now < endsAt);
-  if (activeEvent) return { type: "live", event: activeEvent };
-
-  const nextEvent = DRIVE_EVENTS.find(({ startsAt, endsAt }) => startsAt > now && endsAt > now);
-  return nextEvent ? { type: "upcoming", event: nextEvent } : { type: "ended" };
-}
-
 function getPuppyHealthNote(puppy) {
   if (puppy.vaccination?.trim()) return puppy.vaccination;
   const notes = [];
@@ -80,29 +70,6 @@ async function readApiJson(response, endpointLabel) {
     throw new Error(data.error || `${endpointLabel} request failed.`);
   }
   return data;
-}
-
-function getTimeLeft() {
-  const driveStatus = getDriveStatus();
-  if (driveStatus.type === "ended") return { over: true };
-  if (driveStatus.type === "live") {
-    return { live: true, label: driveStatus.event.label, over: false };
-  }
-
-  const nextEvent = driveStatus.event;
-  const diff = nextEvent.startsAt.getTime() - Date.now();
-  const dayOneComplete = nextEvent.id === "2026-12-06" && Date.now() >= DRIVE_EVENTS[0].endsAt.getTime();
-
-  return {
-    days: Math.floor(diff / 86400000),
-    hours: Math.floor((diff / 3600000) % 24),
-    minutes: Math.floor((diff / 60000) % 60),
-    seconds: Math.floor((diff / 1000) % 60),
-    label: dayOneComplete
-      ? `Day 1 complete · Next: ${nextEvent.label}`
-      : `Next event · ${nextEvent.label}`,
-    over: false,
-  };
 }
 
 function Reveal({ children, delay = 0, className = "", as = "div" }) {
@@ -137,45 +104,6 @@ function RollingNumber({ value }) {
         </motion.span>
       </AnimatePresence>
     </span>
-  );
-}
-
-function Countdown() {
-  const [time, setTime] = useState(getTimeLeft);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setTime(getTimeLeft()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  if (time.over) {
-    return <p className="font-semibold">The adoption drive has ended. Thank you for being part of it!</p>;
-  }
-  if (time.live) {
-    return <p className="font-semibold" aria-live="polite">Happening now · {time.label}</p>;
-  }
-
-  const units = [
-    ["days", time.days],
-    ["hrs", time.hours],
-    ["min", time.minutes],
-    ["sec", time.seconds],
-  ];
-
-  return (
-    <div>
-      <span className="drive-countdown-label">{time.label}</span>
-      <div className="drive-countdown" role="timer" aria-label={`Countdown to ${time.label}`}>
-        {units.map(([label, value]) => (
-          <div key={label} className="drive-countdown__unit">
-            <span className="drive-countdown__value">
-              <RollingNumber value={label === "days" ? String(value) : String(value).padStart(2, "0")} />
-            </span>
-            <span className="drive-countdown__label">{label}</span>
-          </div>
-        ))}
-      </div>
-    </div>
   );
 }
 
@@ -476,7 +404,7 @@ function ScreenPuppy() {
 
   useEffect(() => {
     const occupiedSections = new Set();
-    const sections = document.querySelectorAll(".drive-hero, #rsvp");
+    const sections = document.querySelectorAll(".drive-hero");
     if (!sections.length) {
       setShowShortcut(true);
       return;
@@ -835,7 +763,7 @@ export default function AdoptionDrive() {
               <Reveal>
                 <p className="drive-pill">
                   <span className="drive-pill__dot" />
-                  ADOPTION DRIVE · DAY 1 COMPLETE
+ADOPTION DRIVE · COMPLETED
                 </p>
               </Reveal>
 
@@ -864,12 +792,12 @@ export default function AdoptionDrive() {
 
               <Reveal delay={0.25}>
                 <p className="max-w-xl text-base leading-7 text-[#2d2723]/70 md:text-lg md:leading-8">
-                  Come meet the Indie dogs looking for their person. One hello could change both your lives.
+Thank you for helping Indie dogs find loving homes. Every adoption is a new beginning.
                 </p>
                 <div className="mt-8 flex flex-wrap items-center gap-4">
-                  <a className="drive-button" href="#rsvp">
-                    Save your spot <ArrowDown size={17} />
-                  </a>
+                  <Link className="drive-button" to="/adopt">
+                    Meet the puppies <ArrowUpRight size={17} />
+                  </Link>
                   <Link className="drive-text-link" to="/adopt">
                     I’d like to adopt <ArrowUpRight size={16} />
                   </Link>
@@ -900,30 +828,7 @@ export default function AdoptionDrive() {
             </Reveal>
           </div>
 
-          <Reveal delay={0.35} className="drive-eventbar">
-            {DRIVE_EVENTS.map((driveEvent) => (
-              <div className="drive-eventbar__detail" key={driveEvent.id}>
-                <span className="drive-eventbar__icon"><CalendarDays size={18} /></span>
-                <span className="drive-eventbar__copy">
-                  <strong>{driveEvent.label}</strong>
-                  <small>{driveEvent.time} · {driveEvent.venue}</small>
-                  <small>{driveEvent.address || "Exact address to be confirmed"}</small>
-                  <small>{driveEvent.parking || "Parking details to be confirmed"}</small>
-                  <span className="drive-eventbar__actions">
-                    <a href={driveEvent.mapUrl} target="_blank" rel="noreferrer" aria-label={`Directions to ${driveEvent.venue}`}>
-                      Directions <ArrowUpRight size={12} />
-                    </a>
-                    <a href={`mailto:support@tailsofbijapur.org?subject=${encodeURIComponent(`Question about ${driveEvent.venue} event access`)}`}>
-                      Ask about access <ArrowUpRight size={12} />
-                    </a>
-                  </span>
-                </span>
-              </div>
-            ))}
-            <div className="drive-eventbar__countdown">
-              <Countdown />
-            </div>
-          </Reveal>
+
         </div>
       </section>
 
@@ -953,7 +858,7 @@ export default function AdoptionDrive() {
             <p>
               Adopting is a big, beautiful commitment. We’ll help you think through the everyday bits, so you and your new friend can start strong.
             </p>
-            <a href="#rsvp" className="drive-ready__link">Talk it through with us <ArrowDown size={16} /></a>
+            <Link to="/adopt" className="drive-ready__link">Meet puppies ready for homes <ArrowUpRight size={16} /></Link>
           </Reveal>
 
           <ol className="drive-checklist">
@@ -967,14 +872,12 @@ export default function AdoptionDrive() {
         </div>
       </section>
 
-      <ProudIndieParentSection />
-      <RsvpSection />
       <LivePuppyDashboard />
 
       <section className="drive-lastcall">
         <div className="drive-wrap drive-lastcall__inner">
           <div>
-            <p className="drive-eyebrow">Can’t wait until December?</p>
+            <p className="drive-eyebrow">Adoption is open</p>
             <h2>There are good dogs looking for you right now.</h2>
           </div>
           <Link to="/adopt" className="drive-lastcall__button">
