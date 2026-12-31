@@ -99,7 +99,7 @@ function getTimeLeft() {
     minutes: Math.floor((diff / 60000) % 60),
     seconds: Math.floor((diff / 1000) % 60),
     label: dayOneComplete
-      ? `Day 1 complete · 8 puppies adopted · Next: ${nextEvent.label}`
+      ? `Day 1 complete · Next: ${nextEvent.label}`
       : `Next event · ${nextEvent.label}`,
     over: false,
   };
@@ -281,13 +281,13 @@ function LivePuppyDashboard() {
           <Reveal className="drive-day-one__header">
             <div>
               <p className="drive-live-dashboard__eyebrow"><span aria-hidden="true" /> Day 1 success</p>
-              <h3 id="drive-day-one-title">Eight puppies found loving homes</h3>
+              <h3 id="drive-day-one-title">Puppies found loving homes</h3>
             </div>
-            <strong>8 puppies adopted</strong>
+            <strong>{dayOneAdoptedPuppies.length} puppies adopted</strong>
           </Reveal>
           {dayOneAdoptedPuppies.length > 0 ? (
             <div className="drive-day-one__grid">
-              {dayOneAdoptedPuppies.slice(0, 8).map((puppy, index) => (
+              {dayOneAdoptedPuppies.map((puppy, index) => (
                 <article className="drive-day-one-puppy" key={puppy.id || `${puppy.name}-${index}`}>
                   {puppy.photo ? (
                     <img src={puppy.photo} alt={puppy.name || "Puppy adopted on Day 1"} loading="lazy" />
@@ -302,7 +302,7 @@ function LivePuppyDashboard() {
               ))}
             </div>
           ) : (
-            <p className="drive-day-one__note">Eight wonderful puppies were adopted on Day 1. Their individual profiles will appear here as adoption records are shared.</p>
+            <p className="drive-day-one__note">Day 1 adoption stories will appear here as adoption records are shared.</p>
           )}
         </section>
 
@@ -651,7 +651,7 @@ function RsvpSection() {
               : driveStatus.type === "ended"
                 ? "This adoption drive has ended. We’d still love to help you meet a pup."
                 : Date.now() >= DRIVE_EVENTS[0].endsAt.getTime()
-                  ? `Day 1 complete: 8 puppies found homes. Next up: ${driveStatus.event.label} at ${driveStatus.event.venue}.`
+                  ? `Day 1 complete. Next up: ${driveStatus.event.label} at ${driveStatus.event.venue}.`
                   : `Next up: ${driveStatus.event.label} at ${driveStatus.event.venue}.`}
           </p>
 
@@ -840,7 +840,7 @@ export default function AdoptionDrive() {
               <Reveal>
                 <p className="drive-pill">
                   <span className="drive-pill__dot" />
-                  DAY 1 COMPLETE · 8 PUPPIES ADOPTED
+                  ADOPTION DRIVE · DAY 1 COMPLETE
                 </p>
               </Reveal>
 

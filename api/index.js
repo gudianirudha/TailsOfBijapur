@@ -1173,7 +1173,6 @@ app.get("/api/drive/puppies", async(req, res) => {
             Puppy.find()
                 .select("name age gender vaccination dhppiDoseCount dhppiVaccinations antiRabiesVaccinations photos status adoption.name adoption.publicNameConsent adoption.adoptedAt")
                 .sort({ updatedAt: -1 })
-                .limit(100)
                 .lean(),
         ]);
         res.set("Cache-Control", "no-store");
